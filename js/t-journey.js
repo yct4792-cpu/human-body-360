@@ -34,6 +34,7 @@ function clock(c, w, h, text, lang) {
   K.text(c, '⏱ ' + text.split('|')[lang === 'en' ? 1 : 0], w / 2, h / 2 + 6, 17);
 }
 function span(u0, u1, p) { return u0 + (u1 - u0) * K.ease(p); }
+K.kit = { buddy: buddy, inside: inside, view: view, toilet: toilet };
 
 K.topic({ id: 'j_food', cat: 'journey', ic: '🍙', t: ['一口饭的旅行：从吃到排出', 'Journey of a bite: eat to poo'],
 s: [

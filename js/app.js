@@ -4,8 +4,8 @@
   var $ = function (s, e) { return (e || document).querySelector(s); };
   var store = { get: function (k, d) { try { var v = localStorage.getItem('hb360.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('hb360.' + k, JSON.stringify(v)); } catch (e) {} } };
   var lang = store.get('lang', 'bi'), done = store.get('done', {});
-  var CATS = [['journey', '🚀', '完整旅程', 'Full journeys'], ['grow', '🌱', '生长', 'Growing'], ['food', '🍽️', '吃喝消化', 'Eat and drink'], ['move', '🏃', '骨头和运动', 'Bones and moving'], ['blood', '❤️', '呼吸和血液', 'Breath and blood'], ['sense', '👁️', '五种感官', 'Senses'], ['brain', '🧠', '大脑', 'Brain'], ['sick', '🛡️', '生病和防御', 'Sickness and defence']];
-  var ORDER = ['j_food', 'j_water', 'j_air', 'j_kick', 'hair', 'nail', 'skin', 'teeth', 'chew', 'digest', 'water', 'bones', 'muscle', 'run', 'kick', 'heal', 'breathe', 'heart', 'cut', 'eye', 'ear', 'smell', 'taste', 'touch', 'neuron', 'brain', 'reflex', 'sleep', 'germs', 'virus', 'flu', 'fever', 'immune', 'sneeze', 'tummy'];
+  var CATS = [['journey', '🚀', '完整旅程', 'Full journeys'], ['nutri', '🥦', '营养、阳光和药', 'Food, sun and medicine'], ['grow', '🌱', '生长', 'Growing'], ['food', '🍽️', '吃喝消化', 'Eat and drink'], ['move', '🏃', '骨头和运动', 'Bones and moving'], ['blood', '❤️', '呼吸和血液', 'Breath and blood'], ['sense', '👁️', '五种感官', 'Senses'], ['brain', '🧠', '大脑', 'Brain'], ['sick', '🛡️', '生病和防御', 'Sickness and defence']];
+  var ORDER = ['j_food', 'j_water', 'j_air', 'j_kick', 'n_sun', 'n_protein', 'n_vitamin', 'n_mineral', 'n_antibiotic', 'n_enzyme', 'n_map', 'hair', 'nail', 'skin', 'teeth', 'chew', 'digest', 'water', 'bones', 'muscle', 'run', 'kick', 'heal', 'breathe', 'heart', 'cut', 'eye', 'ear', 'smell', 'taste', 'touch', 'neuron', 'brain', 'reflex', 'sleep', 'germs', 'virus', 'flu', 'fever', 'immune', 'sneeze', 'tummy'];
   TOPICS.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
   var byId = {}; TOPICS.forEach(function (t) { byId[t.id] = t; });
 
@@ -88,7 +88,8 @@
       cam.lookAt(cur[3], cur[4] + V.pan, cur[5]);
       scene.updateMatrixWorld();
       r.render(scene, cam);
-      var placed = [], cols = [[], []];
+      var placed = [], cols = [[], []], top = panel && !panel.hidden ? panel.offsetHeight + 14 : 4;
+      if (top > 4) placed.push([8, 8, panel.offsetWidth, panel.offsetHeight]);
       labels.forEach(function (l, n) {
         var on = !l.stages || l.stages.indexOf(V.stage) >= 0;
         if (on && l.target.isObject3D) { for (var o = l.target; o; o = o.parent) if (!o.visible) on = false; }
@@ -110,7 +111,7 @@
       if (wires) cols.forEach(function (col, side) {
         col.sort(function (a, b) { return a.y - b.y; });
         var ys = [], step = 38, i;
-        for (i = 0; i < col.length; i++) ys.push(Math.max(col[i].y - 17, i ? ys[i - 1] + step : 4));
+        for (i = 0; i < col.length; i++) ys.push(Math.max(col[i].y - 17, i ? ys[i - 1] + step : side ? 4 : top));
         for (i = col.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i === col.length - 1 ? H - step - 14 : ys[i + 1] - step);
         col.forEach(function (c, i) {
           var el = c.l.el, w = el.offsetWidth, x = side ? W - w - 6 : 6, y = Math.max(2, ys[i]);
@@ -119,7 +120,7 @@
           var ln = c.l.line; ln.style.display = ''; ln.setAttribute('x1', side ? x : x + w); ln.setAttribute('y1', y + 17); ln.setAttribute('x2', c.x); ln.setAttribute('y2', c.y);
         });
       });
-      if (pc) { pc.clearRect(0, 0, 200, 116); panel.style.height = S.panelH ? S.panelH + 'px' : ''; panel.height = (S.panelH || 116) * 2; pc.setTransform(2, 0, 0, 2, 0, 0); S.panel(pc, 200, S.panelH || 116, V.stage, V.p, V.t, lang); }
+      if (pc) { pc.clearRect(0, 0, 200, 116); panel.style.height = S.panelH ? 'auto' : ''; panel.height = (S.panelH || 116) * 2; pc.setTransform(2, 0, 0, 2, 0, 0); panel.hidden = S.panel(pc, 200, S.panelH || 116, V.stage, V.p, V.t, lang) === false; }
     }
     V.raf = requestAnimationFrame(frame);
     live = V;
@@ -218,7 +219,7 @@
   var pages = {
     home: function () {
       var n = Object.keys(done).filter(function (k) { return byId[k]; }).length;
-      view.innerHTML = '<div class="page"><div class="hero"><div class="stage" id="hero"></div><div class="herotxt"><h1>' + tx('人体 360', 'Human Body 360') + '</h1><p>' + tx('走进身体，看看里面怎样运作！', 'Step inside and see how your body works!') + '</p><p class="big"><a class="chip act" href="#body">🔍 ' + plain('透视身体', 'Look inside') + '</a> <a class="chip" href="#t-j_food">🍙 ' + plain('饭团旅行', 'Food journey') + '</a> <a class="chip" href="#games">🎮 ' + plain('玩游戏', 'Play') + '</a></p></div></div>' +
+      view.innerHTML = '<div class="page"><div class="hero"><div class="stage" id="hero"></div><div class="herotxt"><h1>' + tx('人体 360', 'Human Body 360') + '</h1><p>' + tx('走进身体，看看里面怎样运作！', 'Step inside and see how your body works!') + '</p><p class="big"><a class="chip act" href="#body">🔍 ' + plain('透视身体', 'Look inside') + '</a> <a class="chip" href="#t-n_map">🥦 ' + plain('营养帮哪里', 'Food helpers') + '</a> <a class="chip" href="#t-j_food">🍙 ' + plain('饭团旅行', 'Food journey') + '</a> <a class="chip" href="#games">🎮 ' + plain('玩游戏', 'Play') + '</a></p></div></div>' +
         '<p class="muted">⭐ ' + n + ' / ' + TOPICS.length + ' ' + plain('个主题看完了', 'topics finished') + '</p>' +
         CATS.map(function (c) { return '<h2 class="sec">' + c[1] + ' ' + tx(c[2], c[3]) + '</h2>' + grid(c[0]); }).join('') + '</div>';
       viewer($('#hero'), function (g) { var p = K.person(g, {}); K.gait(p, 0, 1, 0, 0, 0); return { view: [0.25, 0.04, 8, 0, 0, 0], up: function (s, q, t) { p.shR.rotation.z = Math.max(0, Math.sin(t * 0.7)) * 2.3; p.elR.rotation.z = p.shR.rotation.z > 1.5 ? Math.sin(t * 7) * 0.4 : 0; p.body.rotation.y = Math.sin(t * 0.5) * 0.08; } }; }, {});
