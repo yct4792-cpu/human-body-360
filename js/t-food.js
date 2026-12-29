@@ -5,9 +5,7 @@ var T = window.THREE, K = window.K;
 K.headSide = function (g, o) {
   o = o || {};
   var H = {};
-  K.ball(g, 1.9, '#e8b08a', [-0.2, 0.7, -0.35], { o: 0.28 }, [1.05, 1.1, 0.8]);
-  K.rod(g, [-0.5, -0.7, -0.4], [-0.5, -2.6, -0.4], 0.75, '#e8b08a', { o: 0.22 });
-  K.ball(g, 0.3, '#e8b08a', [1.75, 0.45, -0.2], { o: 0.6 });
+  K.realHead(g, 0.3);
   H.upper = K.group(g); H.lower = K.group(g);
   for (var i = 0; i < 4; i++) {
     K.box(H.upper, 0.17, 0.26, 0.3, '#fffaf0', [0.75 + i * 0.22, -0.05, 0]);
@@ -63,15 +61,15 @@ scene: function (g) {
 K.gut = function (g) {
   var G = {};
   G.gullet = K.tube(g, [[0, 3.2, 0], [0, 2.2, 0], [0.35, 1.7, 0]], 0.17, '#e98d8d');
-  G.stom = K.tube(g, [[0.3, 1.85, 0], [0.95, 1.6, 0], [0.95, 1.0, 0], [0.3, 0.75, 0], [-0.25, 0.85, 0]], 0.42, '#e8707a', { o: 0.62 });
-  G.liver = K.blob(g, 0.85, '#8c3f32', 0.06, [-0.95, 1.45, -0.25], null, [1.35, 0.7, 0.6]);
+  G.stom = K.anat.stomachShape(g, [[0.3, 1.9, 0], [1.0, 1.75, 0], [1.1, 1.15, 0], [0.45, 0.75, 0], [-0.25, 0.85, 0]], 0.46, '#e8707a', { o: 0.66 });
+  G.liver = K.anat.liverShape(g); G.liver.position.set(-0.85, 1.5, -0.25); G.liver.scale.set(1.3, 0.75, 0.5);
   G.gall = K.ball(g, 0.22, '#5f9b4a', [-0.75, 0.9, 0.25], null, [0.8, 1.3, 0.8]);
   G.panc = K.blob(g, 0.3, '#f0c05a', 0.15, [0.45, 0.45, -0.3], null, [2.4, 0.7, 0.8]);
   var si = [[-0.25, 0.85, 0], [-0.7, 0.4, 0.1]];
   for (var r = 0; r < 5; r++) { var y = 0.15 - r * 0.38, d = r % 2 ? -1 : 1; si.push([-0.95 * d, y, 0.2], [0, y - 0.1, 0.45], [0.95 * d, y - 0.18, 0.2]); }
   si.push([-0.6, -1.95, 0.1], [-1.4, -1.9, 0]);
-  G.small = K.tube(g, si, 0.17, '#f29a9a', { o: 0.75 });
-  G.large = K.tube(g, [[-1.4, -1.9, 0], [-1.55, -0.6, 0], [-1.45, 0.35, 0], [0, 0.3, -0.25], [1.45, 0.35, 0], [1.55, -0.9, 0], [1.3, -2, 0], [0.3, -2.2, 0], [0, -3.0, 0]], 0.3, '#c98a9d', { o: 0.55 });
+  G.small = K.vtube(g, si, function (u) { return 0.17 * (1 + 0.07 * Math.sin(u * 260)); }, '#f29a9a', { o: 0.78 }, 320, 12);
+  G.large = K.vtube(g, [[-1.4, -1.9, 0], [-1.55, -0.6, 0], [-1.45, 0.35, 0], [0, 0.3, -0.25], [1.45, 0.35, 0], [1.55, -0.9, 0], [1.3, -2, 0], [0.3, -2.2, 0], [0, -3.0, 0]], function (u) { return 0.29 * (1 + 0.15 * Math.abs(Math.sin(u * 70))); }, '#c98a9d', { o: 0.58 }, 220, 14);
   return G;
 };
 
@@ -101,7 +99,7 @@ scene: function (g) {
   K.label([0.95, -0.6, 0.4], '小肠', 'Small intestine', [3]);
   K.label([-1.55, -0.6, 0.3], '大肠', 'Large intestine', [4]);
   K.label([0, -2.9, 0.4], '肛门', 'Anus', [5]);
-  function onTube(c, mesh, u, r, a) { mesh.geometry.parameters.path.getPointAt(Math.max(0, Math.min(1, u)), c.position); c.position.z += r; c.position.x += Math.sin(a) * 0.05; }
+  function onTube(c, mesh, u, r, a) { mesh.curve.getPointAt(Math.max(0, Math.min(1, u)), c.position); c.position.z += r; c.position.x += Math.sin(a) * 0.05; }
   return { view: [0, 0.05, 11, 0, 0.1, 0], views: { 0: [0, 0.05, 10, 0, 1.3, 0], 1: [0.15, 0.1, 6.5, 0.2, 1.2, 0], 2: [0.1, 0.1, 6.5, -0.2, 0.9, 0], 3: [0.2, 0.1, 8, 0, -0.7, 0], 4: [0, 0.1, 10, 0, -0.8, 0], 5: [0, 0, 8.5, 0.3, -1.8, 0] },
     up: function (s, p, t) {
       food.forEach(function (c, i) {
@@ -116,7 +114,7 @@ scene: function (g) {
       });
       G.stom.position.x = s === 1 ? Math.sin(t * 5) * 0.05 : 0; G.stom.scale.y = s === 1 ? 1 + Math.sin(t * 5) * 0.03 : 1;
       bile.visible = enz.visible = s === 2; bile.run(t, 0.6); enz.run(t, 0.6);
-      nut.forEach(function (c, i) { c.visible = s === 3; var u = (t * 0.35 + i * 0.13) % 1; G.small.geometry.parameters.path.getPointAt((i * 0.041) % 1, c.position); c.position.z += 0.2 + u * 0.9; c.position.x += Math.sin(i) * u; c.scale.setScalar(1 - u * 0.7); });
+      nut.forEach(function (c, i) { c.visible = s === 3; var u = (t * 0.35 + i * 0.13) % 1; G.small.curve.getPointAt((i * 0.041) % 1, c.position); c.position.z += 0.2 + u * 0.9; c.position.x += Math.sin(i) * u; c.scale.setScalar(1 - u * 0.7); });
       bac.forEach(function (b, i) { b.visible = s === 4; onTube(b, G.large, 0.05 + i * 0.13 + Math.sin(t + i) * 0.02, 0.36, i); b.rotation.z = t + i; });
     } };
 } });
@@ -133,8 +131,8 @@ f: [['身体一大半是水。', 'More than half of your body is water.'], ['流
 q: [['谁过滤血液做成尿？', 'Which organs filter blood to make urine?', [['肺', 'Lungs'], ['肾', 'Kidneys'], ['胃', 'Stomach']], 1], ['尿很深黄表示？', 'Dark yellow urine means?', [['要多喝水', 'Drink more'], ['喝太多了', 'Too much water'], ['要睡觉', 'Sleep']], 0]],
 scene: function (g) {
   var G = K.gut(g); G.liver.visible = G.gall.visible = G.panc.visible = G.large.visible = false;
-  var brain = K.blob(g, 0.5, '#e9a0b0', 0.12, [0, 3.7, 0]);
-  var kid = [-1, 1].map(function (k) { return K.blob(g, 0.45, '#a3402f', 0.03, [1.75 * k, 0.3, -0.35], null, [0.75, 1.15, 0.6]); });
+  var brain = K.anat.brainShape(g, '#e9a0b0', [0, 3.7, 0], [0.55, 0.45, 0.5]);
+  var kid = [-1, 1].map(function (k) { var m = K.anat.kidneyShape(g, k); m.position.set(1.75 * k, 0.3, -0.35); m.scale.set(0.34, 0.54, 0.26); return m; });
   var blad = K.ball(g, 0.6, '#f4e27a', [0, -2.65, 0.1], { o: 0.6 });
   var fill = K.ball(g, 0.55, '#f2c400', [0, -2.65, 0.1]);
   var ur = [-1, 1].map(function (k) { return K.tube(g, [[1.6 * k, 0, -0.35], [1.2 * k, -1.2, -0.3], [0.25 * k, -2.3, 0]], 0.07, '#e8cf55'); });
@@ -156,7 +154,7 @@ scene: function (g) {
       [G.gullet, G.stom, G.small].forEach(function (m) { m.visible = s <= 2; });
       brain.visible = s <= 1 || s === 4; brain.scale.setScalar(s === 0 ? 1 + Math.sin(t * 6) * 0.08 : 1);
       drink.visible = s === 1; drink.run(t, 0.22);
-      absorb.forEach(function (c, i) { var u = (t * 0.4 + i / 16) % 1; c.visible = s === 2; G.small.geometry.parameters.path.getPointAt((i * 0.063) % 1, c.position); c.position.z += 0.2 - u * 0.8; c.position.y += u * 1.2; });
+      absorb.forEach(function (c, i) { var u = (t * 0.4 + i / 16) % 1; c.visible = s === 2; G.small.curve.getPointAt((i * 0.063) % 1, c.position); c.position.z += 0.2 - u * 0.8; c.position.y += u * 1.2; });
       kid.forEach(function (k) { k.visible = s >= 2 && s <= 4; });
       vein.concat(blood).forEach(function (m) { m.visible = s === 2 || s === 3; }); blood.forEach(function (b) { b.run(t, 0.3); });
       ur.concat(drops).forEach(function (m) { m.visible = s === 3 || s === 4; }); drops.forEach(function (d) { d.run(t, 0.2); });

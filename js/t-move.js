@@ -2,29 +2,6 @@
 var T = window.THREE, K = window.K;
 var BONE = '#ece4cf';
 
-K.skeleton = function (g) {
-  var P = { root: K.group(g) }, r = P.root;
-  var sk = K.group(r, [0, 2.25, 0]); P.skull = sk;
-  K.ball(sk, 0.42, BONE, [0, 0.05, 0], null, [1, 1.1, 1]); K.box(sk, 0.42, 0.22, 0.35, BONE, [0, -0.38, 0.1]);
-  K.ball(sk, 0.1, '#3a3328', [-0.16, 0.05, 0.37]); K.ball(sk, 0.1, '#3a3328', [0.16, 0.05, 0.37]);
-  P.spine = K.group(r);
-  for (var i = 0; i < 14; i++) K.cyl(P.spine, 0.14, 0.14, 0.11, BONE, [0, 1.75 - i * 0.15, -0.1]);
-  P.ribs = K.group(r);
-  for (var j = 0; j < 5; j++) { var t = K.torus(P.ribs, 0.55 - Math.abs(j - 2) * 0.05, 0.045, BONE, [0, 1.4 - j * 0.2, 0.08]); t.rotation.x = Math.PI / 2; t.scale.y = 0.65; }
-  K.rod(r, [-0.7, 1.6, 0], [0.7, 1.6, 0], 0.07, BONE);
-  P.pelvis = K.torus(r, 0.36, 0.14, BONE, [0, -0.35, 0]); P.pelvis.rotation.x = 1.3;
-  [-1, 1].forEach(function (k) {
-    var s = k < 0 ? 'L' : 'R';
-    var sh = (P['sh' + s] = K.group(r, [0.75 * k, 1.55, 0])); K.ball(sh, 0.16, BONE); K.rod(sh, [0, 0, 0], [0.1 * k, -0.85, 0], 0.1, BONE);
-    var el = (P['el' + s] = K.group(sh, [0.1 * k, -0.9, 0])); K.ball(el, 0.12, BONE); K.rod(el, [-0.06, -0.05, 0], [-0.04, -0.75, 0], 0.055, BONE); K.rod(el, [0.06, -0.05, 0], [0.08, -0.75, 0], 0.055, BONE);
-    for (var f = 0; f < 4; f++) K.rod(el, [(f - 1.5) * 0.06, -0.86, 0], [(f - 1.5) * 0.09, -1.1, 0], 0.025, BONE);
-    var hip = (P['hip' + s] = K.group(r, [0.33 * k, -0.45, 0])); K.ball(hip, 0.17, BONE); K.rod(hip, [0, 0, 0], [0, -1.05, 0], 0.13, BONE);
-    var kn = (P['knee' + s] = K.group(hip, [0, -1.12, 0])); K.ball(kn, 0.15, BONE, [0, 0, 0.05]); K.rod(kn, [-0.05, -0.08, 0], [-0.03, -1.0, 0], 0.09, BONE); K.rod(kn, [0.1, -0.08, 0], [0.08, -1.0, 0], 0.045, BONE);
-    var an = (P['ankle' + s] = K.group(kn, [0, -1.08, 0])); K.rod(an, [0, 0, 0], [0, -0.05, 0.38], 0.09, BONE);
-  });
-  return P;
-};
-
 K.topic({ id: 'bones', cat: 'move', ic: '🦴', t: ['骨头和关节', 'Bones and joints'],
 s: [
 ['全身骨架', 'Your skeleton', '成人有206块骨头。婴儿更多，长大时一些会合在一起。骨架撑起身体。', 'Adults have 206 bones. Babies have more, and some join together as they grow. The skeleton holds you up.'],
@@ -35,10 +12,12 @@ s: [
 f: [['最长的骨头是大腿骨。', 'The longest bone is the thigh bone.'], ['最小的骨头在耳朵里。', 'The smallest bones are in your ear.'], ['手和脚加起来有一百多块骨头。', 'Your hands and feet hold more than half your bones.'], ['折手指的响声多半是关节液里的气泡。', 'Knuckle cracks are mostly bubbles in joint fluid.']],
 q: [['成人大约有几块骨头？', 'How many bones does an adult have?', [['26', '26'], ['206', '206'], ['2006', '2006']], 1], ['血细胞在哪里制造？', 'Where are blood cells made?', [['骨髓', 'Bone marrow'], ['指甲', 'Nails'], ['头发', 'Hair']], 0]],
 scene: function (g) {
-  var S = K.skeleton(g);
-  var brain = K.blob(S.skull, 0.3, '#e9879c', 0.14, [0, 0.12, 0.05]);
-  var heart = K.ball(g, 0.25, '#d93a3a', [-0.08, 1.0, 0.1]);
-  var glow = [[0.33, -1.57], [-0.33, -1.57], [0.85, 0.65], [-0.85, 0.65], [0.75, 1.55], [-0.75, 1.55], [0.33, -0.45], [-0.33, -0.45]].map(function (a) { return K.ball(g, 0.24, '#ffc21f', [a[0], a[1], 0], { o: 0.7, e: 0.8, own: true }); });
+  var S = { root: K.group(g) };
+  var H = K.person(S.root, { ghost: 0.13, pose: 'a' });
+  var sk = K.anat.skeleton(S.root); S.skull = sk.skull;
+  var brain = K.anat.brain(S.root);
+  var heart = K.group(S.root, [0.05, 1.12, 0.14]); K.anat.heartShape(heart).scale.set(0.12, 0.13, 0.12);
+  var glow = [[0.49, -1.14], [-0.49, -1.14], [0.96, 1.06], [-0.96, 1.06], [0.51, 1.6], [-0.51, 1.6], [0.34, 0.14], [-0.34, 0.14]].map(function (a) { return K.ball(g, 0.15, '#ffc21f', [a[0], a[1], 0.05], { o: 0.7, e: 0.8, own: true }); });
   var cut = K.group(g, [0, 0, 0]);
   K.cyl(cut, 0.85, 0.85, 4, BONE, [0, 0, 0], { o: 0.3 }, true);
   K.ball(cut, 1.1, BONE, [0, 2.3, 0], { o: 0.4 }); K.ball(cut, 1.1, BONE, [0, -2.3, 0], { o: 0.4 });
@@ -47,10 +26,11 @@ scene: function (g) {
   var rbc = K.flow(cut, [[0, -1.5, 0.4], [0.3, 0, 0.5], [0.9, 1, 0.8], [1.8, 1.4, 1]], 9, '#e23b3b', 0.14);
   var food = ['#ffffff', '#f3ead0', '#8fb7c9'].map(function (c, i) { var m = K.box(g, 0.55, i === 0 ? 0.8 : 0.45, 0.4, c, [-2.1, 0.9 - i * 1.0, 0.4]); return m; });
   var sun = K.ball(g, 0.42, '#ffc533', [2.1, 2.4, 0], { e: 0.8 });
-  K.label(S.skull, '头骨', 'Skull', [0, 1]);
-  K.label([0.55, 0.9, 0.4], '肋骨', 'Ribs', [0, 1]);
-  K.label([0, 0.2, 0], '脊柱', 'Spine', [0, 1]);
-  K.label([0.35, -1, 0.2], '大腿骨', 'Thigh bone', [0]);
+  K.label([0, 2.55, 0.25], '头骨', 'Skull', [0, 1]);
+  K.label([0.3, 1.2, 0.2], '肋骨', 'Ribs', [0, 1]);
+  K.label([0, 0.6, 0], '脊柱', 'Spine', [0, 1]);
+  K.label([0.42, -0.55, 0.1], '大腿骨', 'Thigh bone', [0]);
+  K.label([0.3, 0.33, 0], '骨盆', 'Pelvis', [0, 1]);
   K.label(glow[0], '铰链关节', 'Hinge joint', [2]);
   K.label(glow[5], '球窝关节', 'Ball and socket', [2]);
   K.label([0.9, 0.2, 0.3], '硬骨', 'Hard bone', [3]);
@@ -58,13 +38,12 @@ scene: function (g) {
   K.label([0.5, 2.2, 0.9], '海绵骨', 'Spongy bone', [3]);
   K.label(food[0], '牛奶', 'Milk', [4]); K.label(food[1], '豆腐', 'Tofu', [4]); K.label(food[2], '小鱼', 'Small fish', [4]);
   K.label(sun, '维生素D', 'Vitamin D', [4]);
-  return { view: [0.25, 0.05, 11, 0, -0.1, 0], views: { 1: [0.2, 0.1, 7.5, 0, 1.4, 0], 3: [0.3, 0.15, 10.5, 0, 0, 0] },
+  return { view: [0.25, 0.05, 11, 0, -0.1, 0], views: { 1: [0.3, 0.05, 5, 0, 1.55, 0], 3: [0.3, 0.15, 10.5, 0, 0, 0] },
     up: function (s, p, t) {
       S.root.visible = s !== 3; cut.visible = s === 3; rbc.run(t, 0.2);
       brain.visible = heart.visible = s === 1; heart.scale.setScalar(1 + Math.max(0, Math.sin(t * 7)) * 0.2);
       glow.forEach(function (m) { m.visible = s === 2; m.scale.setScalar(1 + Math.sin(t * 5) * 0.15); });
       var b = s === 2 ? (Math.sin(t * 2) + 1) / 2 : 0;
-      S.kneeR.rotation.x = b * 1.3; S.hipR.rotation.x = -b * 0.7; S.elL.rotation.x = -b * 1.8; S.shR.rotation.z = b * 1.6; S.shL.rotation.z = 0;
       var j = s === 4 ? Math.abs(Math.sin(t * 4)) * 0.4 : 0; S.root.position.y = j;
       food.forEach(function (f) { f.visible = s === 4; f.rotation.y = t; }); sun.visible = s === 4;
     } };
@@ -125,13 +104,6 @@ scene: function (g) {
     } };
 } });
 
-K.gait = function (P, t, w, amp, knee, arm) {
-  var a = Math.sin(t * w), b = Math.sin(t * w + Math.PI);
-  P.hipL.rotation.x = -a * amp; P.hipR.rotation.x = -b * amp;
-  P.kneeL.rotation.x = Math.max(0, Math.cos(t * w)) * knee + 0.08; P.kneeR.rotation.x = Math.max(0, Math.cos(t * w + Math.PI)) * knee + 0.08;
-  P.shL.rotation.x = a * arm; P.shR.rotation.x = b * arm;
-  P.elL.rotation.x = P.elR.rotation.x = -arm * 1.4;
-};
 function ground(g) { K.box(g, 9, 0.12, 4, '#8fc27a', [0, -2.72, 0]); var m = []; for (var i = 0; i < 9; i++) m.push(K.box(g, 0.35, 0.02, 3.6, '#ffffff', [0, -2.65, 0])); return function (x) { m.forEach(function (b, i) { b.position.x = ((((i - x) % 9) + 9) % 9) - 4.5; }); }; }
 
 K.topic({ id: 'run', cat: 'move', ic: '🏃', t: ['走路和跑步', 'Walking and running'],

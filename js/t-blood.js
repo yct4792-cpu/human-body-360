@@ -6,7 +6,7 @@ function lungs(g) {
   L.pipe = K.tube(g, [[0, 3, 0], [0, 1.9, 0], [0, 1.1, 0]], 0.18, '#a9c7e8');
   K.tube(g, [[0, 1.2, 0], [-0.5, 0.7, 0], [-1.1, 0.3, 0.2]], 0.11, '#a9c7e8');
   K.tube(g, [[0, 1.2, 0], [0.5, 0.7, 0], [1.1, 0.3, 0.2]], 0.11, '#a9c7e8');
-  L.lung = [-1, 1].map(function (k) { return K.blob(g, 1, '#f0909c', 0.03, [1.15 * k, 0.1, -0.1], { o: 0.55 }, [0.9, 1.45, 0.7]); });
+  L.lung = [-1, 1].map(function (k) { var m = K.anat.lungShape(g, k, '#f0909c', { o: 0.58 }); m.position.set(1.15 * k, 0.1, -0.1); m.scale.set(0.95, 1.45, 0.72); return m; });
   return L;
 }
 K.topic({ id: 'breathe', cat: 'blood', ic: '🫁', t: ['呼吸和打嗝', 'Breathing and hiccups'],

@@ -30,7 +30,7 @@ scene: function (g) {
       people.visible = s >= 1 && s <= 3; b.root.visible = true;
       drops.forEach(function (d, i) { var u = (t * 0.45 + i / 30) % 1; d.visible = s === 1 || s === 3; var end = s === 3 ? 0.62 : 1; var uu = Math.min(u, end); d.position.set(-1.7 + uu * 3.6 - (u > end ? (u - end) * 2 : 0), 2 + Math.sin(i * 3) * uu * 0.9 - uu * uu * 0.4 - (u > end ? (u - end) * 2 : 0), Math.cos(i * 5) * uu * 0.8 + 0.3); });
       door.visible = s === 2;
-      a.shR.rotation.x = s === 2 ? (p < 0.5 ? -1.4 : -2.3) : 0; a.elR.rotation.x = s === 2 && p >= 0.5 ? -1.6 : 0;
+      a.shR.rotation.x = s === 2 ? (p < 0.5 ? -1.4 : -0.75) : 0; a.elR.rotation.x = s === 2 && p >= 0.5 ? -2.35 : 0;
       b.root.visible = s !== 2;
       onHand.forEach(function (v, i) { v.visible = s === 2; v.position.set((p < 0.5 ? 0 : -1.6) + Math.sin(t * 2 + i * 1.6) * 0.3, (p < 0.5 ? 0.45 : 2) + Math.cos(t * 2 + i) * 0.25, 0.6); });
       shield.visible = s === 3; shield.scale.setScalar(1 + Math.sin(t * 3) * 0.05);
@@ -75,9 +75,8 @@ scene: function (g) {
 
 /* person with see-through body to show what happens inside */
 function sickKid(g) {
-  var P = K.person(g, { ghost: 0.3 });
-  P.face = K.ball(P.head, 0.47, '#e8b08a', null, { o: 0.75, own: true });
-  [-0.16, 0.16].forEach(function (x) { K.ball(P.head, 0.055, '#222222', [x, 0.02, 0.47]); });
+  var P = K.person(g, { ghost: 0.34 });
+  K.ball(P.head, 0.05, '#4a2f1d', [-0.094, 0.028, 0.34]); K.ball(P.head, 0.05, '#4a2f1d', [0.094, 0.028, 0.34]);
   return P;
 }
 function spot(g, c, pos, r) { return K.ball(g, r || 0.28, c, pos, { o: 0.75, e: 0.6, own: true }); }
@@ -107,7 +106,7 @@ scene: function (g) {
       var n = [5, Math.floor(5 + p * 21), 26, Math.floor(26 - p * 18), 0][s];
       v.forEach(function (m, i) { m.visible = i < n; var y = s === 0 ? K.lerp(2.9, 1.3, (t * 0.3 + i / 5) % 1) : 0.2 + ((i * 0.37) % 1.6); m.position.set(Math.sin(i * 2.4 + t * 0.7) * (s === 0 ? 0.12 : 0.45), y, s === 0 ? 0.65 : 0.45 + Math.cos(i) * 0.15); m.rotation.y = t + i; });
       spots.forEach(function (m, i) { m.visible = s === 2; m.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.2); });
-      P.face.material.color.set(s === 2 || s === 3 ? '#ef8a72' : '#e8b08a');
+      P.tint(s === 2 || s === 3 ? '#ef8a72' : '#e8b295');
       P.body.rotation.x = s === 2 ? 0.15 + (Math.sin(t * 2) > 0.9 ? 0.15 : 0) : 0;
       wc.forEach(function (c, i) { c.visible = s === 3; var a = t * 1.5 + i * 0.63; c.position.set(Math.cos(a) * 0.6, 0.4 + Math.sin(a * 0.7 + i) * 0.9, 0.7); });
       drop.visible = s === 3; sun.visible = s === 4;
@@ -127,7 +126,7 @@ f: [['发烧本身通常是身体在帮忙，不是敌人。', 'Fever is usually
 q: [['谁像身体的恒温器？', 'What acts as your thermostat?', [['下丘脑', 'Hypothalamus'], ['指甲', 'Nails'], ['胃', 'Stomach']], 0], ['几度算发烧？', 'A fever starts at?', [['36°C', '36°C'], ['38°C', '38°C'], ['50°C', '50°C']], 1]],
 scene: function (g) {
   var P = sickKid(g);
-  var hypo = spot(g, '#7b5cd6', [0, 2.15, 0.3], 0.16);
+  var hypo = spot(g, '#7b5cd6', [0, 2.3, 0.3], 0.1);
   var germs = [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return K.germ(g, '#4d9a4a', [0, 0, 0], 0.35); });
   var wc = [0, 1, 2, 3].map(function () { return K.blob(g, 0.17, '#ffffff', 0.2, [0, 0, 0]); });
   var msg = K.flow(g, [[0.2, 0.5, 0.7], [0.5, 1.3, 0.7], [0.1, 2.15, 0.6]], 6, '#ff9d2e', 0.1, { e: 1 });
@@ -141,7 +140,7 @@ scene: function (g) {
     up: function (s, p, t) {
       var temp = [36.8, K.lerp(36.8, 37.3, p), K.lerp(37.3, 38.6, p), 39, K.lerp(39, 36.9, K.ease(p)), 38.6][s];
       merc.set([0, -1.3, 0], [0, 0.75 + (temp - 38) * 0.75, 0]);
-      P.face.material.color.set(temp > 38 ? '#ef7d66' : '#e8b08a');
+      P.tint(temp > 38 ? '#ef7d66' : '#e8b295');
       P.root.position.x = s === 2 ? Math.sin(t * 34) * 0.05 : 0;
       germs.forEach(function (m, i) { m.visible = (s >= 1 && s <= 3) && (s < 3 || i / 8 > p - 0.15); m.position.set(Math.sin(t * 0.8 + i * 2.1) * 0.45, 0.1 + (i % 4) * 0.35, 0.6); m.rotation.z = t + i; });
       wc.forEach(function (c, i) { c.visible = s === 1 || s === 3; c.position.set(Math.cos(t * 1.4 + i * 1.6) * 0.55, 0.6 + Math.sin(t + i * 1.6) * 0.55, 0.75); });
@@ -250,11 +249,11 @@ scene: function (g) {
         if (s === 0) { var u = (t * 0.2 + i / 9) % 1; m.position.set(Math.sin(i) * 0.1 + Math.max(0, u - 0.5) * 1.4, 3.2 - u * 2.1, 0.55); }
         else if (s === 1) m.position.set(0.55 + Math.sin(t * 3 + i * 2) * 0.35, 1.2 + Math.cos(t * 2 + i) * 0.25, 0.55);
         else if (s === 2) { var v = (t * 0.6 + i / 9) % 1; m.position.set(0.5 - Math.min(v, 0.5) * 1, 1.2 + v * 2.4, 0.55); }
-        else { G.large.geometry.parameters.path.getPointAt((t * 0.18 + i / 9) % 1, m.position); m.position.z += 0.36; }
+        else { G.large.curve.getPointAt((t * 0.18 + i / 9) % 1, m.position); m.position.z += 0.36; }
       });
       G.stom.scale.y = s === 2 ? 1 - Math.max(0, Math.sin(t * 6)) * 0.12 : 1; G.stom.position.y = s === 2 ? Math.max(0, Math.sin(t * 6)) * 0.15 : 0;
       G.small.position.x = s === 3 ? Math.sin(t * 12) * 0.05 : 0; G.large.position.x = s === 3 ? -Math.sin(t * 12) * 0.05 : 0;
-      water.forEach(function (w, i) { var u = (t * 0.45 + i / 20) % 1; w.visible = s === 3 || s === 4; if (s === 3) { G.large.geometry.parameters.path.getPointAt(u, w.position); w.position.z += 0.35; } else G.small.geometry.parameters.path.getPointAt(u, w.position), w.position.z += 0.25; });
+      water.forEach(function (w, i) { var u = (t * 0.45 + i / 20) % 1; w.visible = s === 3 || s === 4; if (s === 3) { G.large.curve.getPointAt(u, w.position); w.position.z += 0.35; } else G.small.curve.getPointAt(u, w.position), w.position.z += 0.25; });
       cup.visible = s === 4;
     } };
 } });

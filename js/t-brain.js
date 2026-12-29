@@ -54,12 +54,13 @@ scene: function (g) {
 
 K.brain = function (g) {
   var B = { root: K.group(g) }, r = B.root;
-  B.frontal = K.blob(r, 1.15, '#f08aa0', 0.09, [1.05, 0.3, 0], null, [1.05, 1, 1]);
-  B.parietal = K.blob(r, 1.05, '#8fbf6a', 0.09, [-0.45, 0.85, 0], null, [1.05, 0.95, 1.05]);
-  B.occipital = K.blob(r, 0.82, '#e9b04a', 0.09, [-1.65, 0.15, 0]);
-  B.temporal = K.blob(r, 0.72, '#6fa8dc', 0.1, [0.25, -0.55, 0.45], null, [1.5, 0.75, 1]);
-  B.cereb = K.blob(r, 0.75, '#a98bd0', 0.16, [-1.25, -0.9, 0], null, [1.1, 0.7, 1.05]);
-  B.stem = K.rod(r, [-0.45, -0.6, 0], [-0.55, -2.2, 0], 0.27, '#d9c28a');
+  function lobe(pos, sc) { return K.anat.brainShape(r, '#f08aa0', pos, sc); }
+  B.frontal = lobe([1.05, 0.3, 0], [1.2, 1.12, 1.1]);
+  B.parietal = lobe([-0.45, 0.85, 0], [1.1, 1.0, 1.12]);
+  B.occipital = lobe([-1.65, 0.15, 0], [0.86, 0.86, 0.86]);
+  B.temporal = lobe([0.25, -0.55, 0.45], [1.1, 0.55, 0.72]);
+  B.cereb = K.anat.brainShape(r, '#a98bd0', [-1.25, -0.9, 0], [0.82, 0.52, 0.78]);
+  B.stem = K.vtube(r, [[-0.3, -0.4, 0], [-0.5, -1.3, 0], [-0.55, -2.2, 0]], function (u) { return 0.34 - u * 0.14; }, '#d9c28a');
   return B;
 };
 K.topic({ id: 'brain', cat: 'brain', ic: '🧠', t: ['大脑地图和记忆', 'Brain map and memory'],
@@ -140,24 +141,27 @@ f: [['睡眠帮大脑整理白天学到的东西。', 'Sleep helps your brain fi
 q: [['生长激素哪时最多？', 'When is growth hormone released most?', [['深睡', 'Deep sleep'], ['看电视', 'Watching TV'], ['跑步', 'Running']], 0], ['小学生每天要睡？', 'A school child needs?', [['4小时', '4 hours'], ['9到12小时', '9 to 12 hours']], 1]],
 scene: function (g) {
   K.box(g, 6, 0.5, 2.4, '#7a9cc6', [0, -1.5, 0]); K.box(g, 6.2, 0.4, 2.5, '#8a5a3c', [0, -1.95, 0]);
-  K.box(g, 1.3, 0.35, 1.8, '#ffffff', [-2.2, -1.1, 0]);
-  var head = K.ball(g, 0.62, '#e8b08a', [-2.1, -0.55, 0]); K.ball(g, 0.64, '#3a2a20', [-2.3, -0.5, -0.1]);
-  var lid = [K.box(g, 0.2, 0.05, 0.05, '#3a2a20', [-2.05, -0.3, 0.58]), K.box(g, 0.2, 0.05, 0.05, '#3a2a20', [-1.7, -0.45, 0.55])];
-  var body = K.rod(g, [-1.1, -0.85, 0], [2.4, -0.95, 0], 0.55, '#f4a259');
+  K.box(g, 1.1, 0.3, 1.8, '#ffffff', [-2.25, -1.17, 0]);
+  var sleeper = K.person(g, { shirt: '#f4a259', pants: '#6a7fb0' });
+  sleeper.root.rotation.z = Math.PI / 2; sleeper.root.position.set(0.05, -0.82, 0);
+  var head = K.group(g, [-2.15, -0.82, 0.2]);
+  var lid = [-1, 1].map(function (k) { return K.ball(sleeper.head, 0.06, '#d29570', [0.094 * k, 0.028, 0.345], undefined, [1, 0.8, 0.6]); });
+  var body = K.group(g);
+  K.shape(body, function (x, y, z) { var t = 1 - 0.3 * Math.max(0, x); return [x, y * t, z * t]; }, '#9fc0ea', null, [1.05, -0.93, 0.1], [2.1, 0.55, 0.8]);
   var moon = K.ball(g, 0.55, '#ffe680', [2.4, 2.4, -1], { e: 0.6 });
   var z = [0, 1, 2].map(function (i) { var m = K.group(g); K.rod(m, [-0.2, 0.2, 0], [0.2, 0.2, 0], 0.045, '#3b6fe0'); K.rod(m, [0.2, 0.2, 0], [-0.2, -0.2, 0], 0.045, '#3b6fe0'); K.rod(m, [-0.2, -0.2, 0], [0.2, -0.2, 0], 0.045, '#3b6fe0'); return m; });
   var heal = [0, 1, 2, 3, 4, 5].map(function () { var m = K.group(g); K.box(m, 0.3, 0.09, 0.09, '#2f9e44'); K.box(m, 0.09, 0.3, 0.09, '#2f9e44'); return m; });
   var dream = K.group(g, [0.3, 1.5, 0]); [[0, 0, 0.9], [-0.8, -0.1, 0.6], [0.85, -0.1, 0.65]].forEach(function (c) { K.ball(dream, c[2], '#ffffff', [c[0], c[1], -0.3], { o: 0.85 }); }); K.ball(dream, 0.2, '#ffffff', [-1.4, -1.0, 0]); K.ball(dream, 0.13, '#ffffff', [-1.75, -1.4, 0]);
   var toys = [['#e0393e', -0.6], ['#ffc21f', 0.1], ['#3fa34d', 0.8]].map(function (c) { return K.ball(dream, 0.24, c[0], [c[1], 0, 0.7]); });
-  K.label(moon, '夜晚', 'Night', [0]); K.label(head, '褪黑素', 'Melatonin', [0]); K.label(heal[0], '修复和长高', 'Repair and growth', [2]); K.label([0.3, 2.5, 0], '梦', 'Dream', [3]); K.label(body, '身体放松', 'Body at rest', [3]);
+  K.label(moon, '夜晚', 'Night', [0]); K.label(head, '褪黑素', 'Melatonin', [0]); K.label(heal[0], '修复和长高', 'Repair and growth', [2]); K.label([0.3, 2.5, 0], '梦', 'Dream', [3]); K.label([0.6, -0.55, 0.4], '身体放松', 'Body at rest', [3]);
   return { view: [0, 0.2, 10, 0, 0.1, 0],
     up: function (s, p, t) {
-      body.scale.y = 1 + Math.sin(t * (s === 2 ? 1.6 : 2.6)) * 0.035;
+      body.position.y = Math.sin(t * (s === 2 ? 1.6 : 2.6)) * 0.015;
       moon.visible = s === 0 || s === 4;
       z.forEach(function (m, i) { var u = (t * 0.25 + i / 3) % 1; m.visible = s === 1 || s === 2; m.position.set(-1.5 + u * 1.6, 0.3 + u * 2, 0); m.scale.setScalar(0.5 + u); });
       heal.forEach(function (m, i) { var u = (t * 0.3 + i / 6) % 1; m.visible = s === 2; m.position.set(-0.8 + i * 0.6, -0.6 + u * 1.4, 0.7); m.scale.setScalar(1 - u * 0.5); });
       dream.visible = s === 3 || s === 4; toys.forEach(function (m, i) { m.position.y = Math.sin(t * 3 + i * 2) * 0.35; });
-      lid.forEach(function (l) { l.position.x += 0; l.scale.x = s === 3 ? 1 + Math.sin(t * 25) * 0.25 : 1; });
+      lid.forEach(function (l, i) { l.position.x = (i ? 0.094 : -0.094) + (s === 3 ? Math.sin(t * 22) * 0.012 : 0); });
     },
     panel: function (c, w, h, s, p, t, lang) {
       var lv = ['Awake|醒', 'Dream|梦', 'Light|浅', 'Deep|深'];

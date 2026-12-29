@@ -132,40 +132,6 @@
     if (s) grp.scale.setScalar(s);
     return grp;
   };
-  /* a jointed cartoon person, feet at y=-2.6, about 5 units tall. Faces +x when turned sideways */
-  K.person = function (g, o) {
-    o = o || {};
-    var skin = o.skin || '#e8b08a', shirt = o.shirt || '#3b82c4', pants = o.pants || '#39465a';
-    var mo = o.ghost ? { o: o.ghost } : undefined;
-    var root = K.group(g);
-    var body = K.group(root);
-    var P = { root: root, body: body };
-    K.rod(body, [0, -0.1, 0], [0, 1.15, 0], 0.46, shirt, mo).scale.z = 0.7;
-    K.rod(body, [0, 1.4, 0], [0, 1.7, 0], 0.16, skin, mo);
-    P.head = K.group(body, [0, 2.1, 0]);
-    K.ball(P.head, 0.46, skin, null, mo);
-    if (!o.ghost) {
-      K.ball(P.head, 0.47, '#3a2a20', [0, 0.1, -0.06], undefined, [1.02, 0.92, 1]);
-      K.ball(P.head, 0.055, '#222222', [-0.16, 0.02, 0.45]);
-      K.ball(P.head, 0.055, '#222222', [0.16, 0.02, 0.45]);
-      K.torus(P.head, 0.13, 0.025, '#a34a4a', [0, -0.14, 0.43], undefined, Math.PI).rotation.z = Math.PI;
-    }
-    ['L', 'R'].forEach(function (s) {
-      var k = s === 'L' ? -1 : 1;
-      var sh = (P['sh' + s] = K.group(body, [0.62 * k, 1.12, 0]));
-      K.rod(sh, [0, 0, 0], [0, -0.7, 0], 0.15, shirt, mo);
-      var el = (P['el' + s] = K.group(sh, [0, -0.75, 0]));
-      K.rod(el, [0, 0, 0], [0, -0.65, 0], 0.12, skin, mo);
-      K.ball(el, 0.15, skin, [0, -0.78, 0], mo);
-      var hip = (P['hip' + s] = K.group(body, [0.26 * k, -0.25, 0]));
-      K.rod(hip, [0, 0, 0], [0, -1.05, 0], 0.2, pants, mo);
-      var kn = (P['knee' + s] = K.group(hip, [0, -1.1, 0]));
-      K.rod(kn, [0, 0, 0], [0, -1.0, 0], 0.16, o.shorts ? skin : pants, mo);
-      var ft = (P['ankle' + s] = K.group(kn, [0, -1.1, 0]));
-      K.rod(ft, [0, 0, 0], [0, 0, 0.3], 0.13, '#e5e7eb', mo);
-    });
-    return P;
-  };
   /* text on the little 2D panel */
   K.text = function (c, s, x, y, size, color, align) {
     c.fillStyle = color || '#1a2129';
