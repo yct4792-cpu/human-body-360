@@ -190,7 +190,7 @@
     var V = viewer($('#map'), function (g) { return explorer(g, true); }, { columns: true, min: 0.12, tap: function (l) {
       var q = l.part; V.focus = [q[1][0], q[1][1], q[1][2], q[0] === 'skin' ? 0.3 : 0.27]; V.zoom = 1; V.pan = 0; K.beep('yes');
       var box = $('#info'); box.hidden = false; $('#hint').hidden = true;
-      box.innerHTML = '<button type="button" class="x" aria-label="关闭 Close">✕</button><b>' + tx(q[2], q[3]) + '</b><p>' + tx(q[4], q[5]) + '</p><a class="chip act" href="#t-' + q[6] + '">' + plain('看它怎样工作', 'See how it works') + ' ›</a>';
+      box.innerHTML = '<button type="button" class="x" aria-label="关闭 Close">✕</button><b>' + tx(q[2], q[3]) + '</b><p>' + tx(q[4], q[5]) + '</p><a class="chip act" href="#t-' + q[6] + '">' + plain('看它怎样工作', 'See how it works') + ' ›</a>' + inside(q[6]);
       box.querySelector('.x').onclick = home;
     } });
     function home() { if (V) { V.focus = null; V.zoom = 1; V.pan = 0; V.dth = 0; V.dph = 0; } $('#info').hidden = true; }
@@ -211,16 +211,23 @@
 
   /* ---------- pages ---------- */
   var view = $('#view');
+  var INSIDE = { heart: 'heart', breathe: 'lungs', j_air: 'lungs', digest: 'gut', j_food: 'gut', n_protein: 'gut', neuron: 'brain', brain: 'brain' };
+  function inside(id) { var w = K.dive.byId[INSIDE[id]]; return w ? ' <a class="chip" href="#in-' + w.id + '">🚀 ' + plain('走进去看看', 'Go inside') + '</a>' : ''; }
   function card(t) {
     return '<a class="card" href="#t-' + t.id + '"><span class="thumb c-' + t.cat + '" data-thumb="' + t.id + '"><i>' + t.ic + '</i></span><b>' + plain(t.t[0], t.t[1]) + '</b>' + (lang === 'bi' ? '<small>' + t.t[1] + '</small>' : '') + (done[t.id] ? '<em>⭐</em>' : '') + '</a>';
   }
   function grid(cat) { return '<div class="grid">' + TOPICS.filter(function (t) { return t.cat === cat; }).map(card).join('') + '</div>'; }
 
+  function dives() {
+    return '<h2 class="sec">🚀 ' + tx('走进身体里面', 'Go inside the body') + '</h2><p class="muted small">' + plain('可以走、可以飘、可以摸，戴上耳机更好听。', 'Walk, float and touch. Turn the sound on.') + '</p><div class="dives">' + K.dive.worlds.map(function (w) {
+      return '<a class="dive-card dc-' + w.id + '" href="#in-' + w.id + '"><i>' + w.ic + '</i><b>' + plain(w.t[0], w.t[1]) + '</b><small>' + plain(w.blurb[0], w.blurb[1]) + '</small></a>';
+    }).join('') + '</div>';
+  }
   var pages = {
     home: function () {
       var n = Object.keys(done).filter(function (k) { return byId[k]; }).length;
-      view.innerHTML = '<div class="page"><div class="hero"><div class="stage" id="hero"></div><div class="herotxt"><h1>' + tx('人体 360', 'Human Body 360') + '</h1><p>' + tx('走进身体，看看里面怎样运作！', 'Step inside and see how your body works!') + '</p><p class="big"><a class="chip act" href="#body">🔍 ' + plain('透视身体', 'Look inside') + '</a> <a class="chip" href="#t-n_map">🥦 ' + plain('营养帮哪里', 'Food helpers') + '</a> <a class="chip" href="#t-j_food">🍙 ' + plain('饭团旅行', 'Food journey') + '</a> <a class="chip" href="#games">🎮 ' + plain('玩游戏', 'Play') + '</a></p></div></div>' +
-        '<p class="muted">⭐ ' + n + ' / ' + TOPICS.length + ' ' + plain('个主题看完了', 'topics finished') + '</p>' +
+      view.innerHTML = '<div class="page"><div class="hero"><div class="stage" id="hero"></div><div class="herotxt"><h1>' + tx('人体 360', 'Human Body 360') + '</h1><p>' + tx('走进身体，看看里面怎样运作！', 'Step inside and see how your body works!') + '</p><p class="big"><a class="chip act" href="#in-heart">❤️ ' + plain('走进心脏', 'Enter the heart') + '</a> <a class="chip" href="#body">🔍 ' + plain('透视身体', 'Look inside') + '</a> <a class="chip" href="#t-n_map">🥦 ' + plain('营养帮哪里', 'Food helpers') + '</a> <a class="chip" href="#t-j_food">🍙 ' + plain('饭团旅行', 'Food journey') + '</a> <a class="chip" href="#games">🎮 ' + plain('玩游戏', 'Play') + '</a></p></div></div>' +
+        '<p class="muted">⭐ ' + n + ' / ' + TOPICS.length + ' ' + plain('个主题看完了', 'topics finished') + '</p>' + dives() +
         CATS.map(function (c) { return '<h2 class="sec">' + c[1] + ' ' + tx(c[2], c[3]) + '</h2>' + grid(c[0]); }).join('') + '</div>';
       viewer($('#hero'), function (g) { var p = K.person(g, {}); K.gait(p, 0, 1, 0, 0, 0); return { view: [0.25, 0.04, 8, 0, 0, 0], up: function (s, q, t) { p.shR.rotation.z = Math.max(0, Math.sin(t * 0.7)) * 2.3; p.elR.rotation.z = p.shR.rotation.z > 1.5 ? Math.sin(t * 7) * 0.4 : 0; p.body.rotation.y = Math.sin(t * 0.5) * 0.08; } }; }, {});
       thumbs();
@@ -342,7 +349,7 @@
     var k = TOPICS.indexOf(t), nx = TOPICS[(k + 1) % TOPICS.length];
     $('#sMore').innerHTML = '<h2 class="sec">🔎 ' + tx('小知识', 'Small details') + '</h2><ul class="facts">' + t.f.map(function (f) { return '<li>' + tx(f[0], f[1]) + '</li>'; }).join('') + '</ul>' +
       '<h2 class="sec">❓ ' + tx('考考你', 'Quick quiz') + '</h2>' + t.q.map(function (_, i) { return '<div id="tq' + i + '"></div>'; }).join('') +
-      '<p><a class="chip act" href="#t-' + nx.id + '">' + plain('下一个主题：', 'Next topic: ') + nx.ic + ' ' + plain(nx.t[0], nx.t[1]) + ' ›</a></p>' +
+      '<p>' + inside(t.id) + '</p><p><a class="chip act" href="#t-' + nx.id + '">' + plain('下一个主题：', 'Next topic: ') + nx.ic + ' ' + plain(nx.t[0], nx.t[1]) + ' ›</a></p>' +
       '<p class="muted small">' + plain('这是给小朋友的简化示意图，不按真实比例，不能代替医生。身体不舒服要告诉大人。', 'A simplified picture for children, not to scale and not medical advice. Tell a grown-up if you feel unwell.') + '</p>';
     t.q.forEach(function (q, i) { question($('#tq' + i), q); });
     $('.dinfo').scrollTop = 0;
@@ -382,6 +389,13 @@
   var back = 'home', shown = null;
   function route() {
     var h = location.hash.slice(1) || 'home';
+    if (h.indexOf('in-') === 0 && K.dive.byId[h.slice(3)]) {
+      if (!shown) { shown = 'home'; }
+      closeTopic(); stopViewer(); hush(); view.innerHTML = '';
+      K.dive.open(h.slice(3), { lang: function () { return lang; }, tx: tx, plain: plain, exit: function () { location.hash = shown || 'home'; } });
+      return;
+    }
+    K.dive.close();
     if (h.indexOf('t-') === 0 && byId[h.slice(2)]) { if (!shown) { shown = 'home'; pages.home(); } openTopic(h.slice(2)); return; }
     if (!pages[h]) h = 'home';
     closeTopic(); back = h; shown = h;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>人体 360 · Human Body 360</title>
-<meta name="claude:search" content="A bright bilingual Chinese and English 3D explainer of the human body for children: hair and nails, digestion, bones and muscles, heart and lungs, the senses, brain signals, germs and fever. A realistic turnable body can be seen through layer by layer, four journeys follow food, water, air and a nerve signal, sunshine, protein, vitamins, minerals, antibiotics and enzymes are followed through the body, and there are three small games.">
+<meta name="claude:search" content="A bright bilingual Chinese and English 3D explainer of the human body for children: hair and nails, digestion, bones and muscles, heart and lungs, the senses, brain signals, germs and fever. A realistic turnable body can be seen through layer by layer, four journeys follow food, water, air and a nerve signal, sunshine, protein, vitamins, minerals, antibiotics and enzymes are followed through the body, and there are three small games. A walk-inside mode takes the reader through a beating heart, breathing lungs, the gut and the brain with touch controls and sound.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d6486a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,6 +48,7 @@
     </div>
   </div>
 </div>
+<div id="dive" hidden role="dialog" aria-modal="true" aria-label="走进身体 Go inside"></div>
 <script src="lib/three.min.js"></script>
 <script src="js/mesh.js"></script>
 <script src="js/core.js"></script>
@@ -62,6 +63,11 @@
 <script src="js/t-sick.js"></script>
 <script src="js/t-journey.js"></script>
 <script src="js/t-nutri.js"></script>
+<script src="js/dive.js"></script>
+<script src="js/d-heart.js"></script>
+<script src="js/d-lungs.js"></script>
+<script src="js/d-gut.js"></script>
+<script src="js/d-brain.js"></script>
 <script src="js/games.js"></script>
 <script src="js/app.js"></script>
 <script>
@@ -71,7 +77,7 @@ function fix(){nav.style.paddingBottom='';nav.style.height='';var lift=0;
 nav.querySelectorAll('a').forEach(function(l){var b=l.getBoundingClientRect();
 [[b.left+b.width/2,b.top+b.height/2],[b.left+6,b.top+6],[b.right-6,b.top+6]].forEach(function(pt){
 var el=document.elementFromPoint(pt[0],pt[1]);
-if(el&&!nav.contains(el)&&el!==document.body&&el!==document.documentElement&&!el.closest('#sim')){var o=el.getBoundingClientRect();
+if(el&&!nav.contains(el)&&el!==document.body&&el!==document.documentElement&&!el.closest('#sim')&&!el.closest('#dive')){var o=el.getBoundingClientRect();
 if(o.height<window.innerHeight*0.5){lift=Math.max(lift,window.innerHeight-o.top+8);}}});});
 lift=Math.min(lift,180);if(lift){nav.style.height='auto';nav.style.paddingBottom='calc('+lift+'px + env(safe-area-inset-bottom))';}}
 window.addEventListener('load',fix);window.addEventListener('resize',fix);
